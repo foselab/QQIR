@@ -1,0 +1,136 @@
+# =====================================================
+#Horizontal flip
+# =====================================================
+import numpy as np
+ 
+image = np.array([
+    [0,   17,  34,  51],
+    [68,  85, 102, 119],
+    [136, 153, 170, 187],
+    [204, 221, 238, 255]
+], dtype=int)
+ 
+q = 4
+n = 1
+ 
+total_qudits = q + 2 * n
+ 
+Y_axis = q
+X_axis = q + 1
+ 
+ 
+def to_base4(value, length):
+    digits = []
+    value = int(value)
+ 
+    for _ in range(length):
+        digits.append(value % 4)
+        value //= 4
+ 
+    return digits[::-1]
+ 
+ 
+def H4():
+    omega = 1j
+ 
+    return 0.5 * np.array([
+        [1, 1, 1, 1],
+        [1, omega, -1, -omega],
+        [1, -1, 1, -1],
+        [1, -omega, -1, omega]
+    ], dtype=complex)
+ 
+ 
+Z_plus_3 = np.array([
+    [0, 0, 0, 1],
+    [0, 0, 1, 0],
+    [0, 1, 0, 0],
+    [1, 0, 0, 0]
+], dtype=complex)
+ 
+ 
+def apply_gate(state, gate, axis):
+    moved_state = np.moveaxis(state, axis, 0)
+    original_shape = moved_state.shape
+ 
+    moved_state = moved_state.reshape(4, -1)
+    moved_state = gate @ moved_state
+    moved_state = moved_state.reshape(original_shape)
+ 
+    return np.moveaxis(moved_state, 0, axis)
+ 
+ 
+def apply_UYX(state, y, x, gray_digits):
+    new_state = np.zeros_like(state)
+ 
+    iterator = np.nditer(state, flags=["multi_index"])
+ 
+    for amplitude in iterator:
+        amplitude = complex(amplitude)
+ 
+        if abs(amplitude) <= 1e-12:
+            continue
+ 
+        index = list(iterator.multi_index)
+ 
+        if index[Y_axis] == y and index[X_axis] == x:
+            for i in range(q):
+                index[i] = (index[i] + gray_digits[i]) % 4
+ 
+        new_state[tuple(index)] += amplitude
+ 
+    return new_state
+ 
+ 
+state = np.zeros([4] * total_qudits, dtype=complex)
+state[(0,) * total_qudits] = 1.0
+ 
+H = H4()
+ 
+state = apply_gate(state, H, Y_axis)
+state = apply_gate(state, H, X_axis)
+ 
+Psi1 = state.copy()
+ 
+for y in range(4):
+    for x in range(4):
+        gray_value = int(image[y, x])
+        gray_digits = to_base4(gray_value, q)
+        state = apply_UYX(state, y, x, gray_digits)
+ 
+Psi2 = state.copy()
+ 
+Psi_horizontal = apply_gate(
+    Psi2.copy(),
+    Z_plus_3,
+    X_axis
+)
+ 
+print("Horizontal-flipped QQIR quantum image state |Psi_H>:\n")
+ 
+nonzero_terms = []
+ 
+iterator = np.nditer(
+    Psi_horizontal,
+    flags=["multi_index"]
+)
+ 
+for amplitude in iterator:
+    amplitude = complex(amplitude)
+ 
+    if abs(amplitude) > 1e-10:
+        index = iterator.multi_index
+ 
+        gray = "".join(map(str, index[:q]))
+        position = "".join(map(str, index[q:]))
+ 
+        nonzero_terms.append(
+            f"{amplitude:.2f}|{gray}>|{position}>"
+        )
+ 
+print(" +\n".join(nonzero_terms))
+ 
+state_norm = np.sum(np.abs(Psi_horizontal) ** 2)
+number_of_nonzero_terms = np.count_nonzero(
+    np.abs(Psi_horizontal) > 1e-10
+)
