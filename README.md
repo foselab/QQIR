@@ -28,6 +28,8 @@ The provided scripts reproduce the examples discussed in the paper using both th
 ├── HorizontalFlip.py
 ├── VerticalFlip.py
 └── qqir_figure7_grayscale.png
+└── GASynthesis_O0_O2.py
+└── GASynthesis_O1_O3.py
 ```
 
 ### Files
@@ -42,6 +44,8 @@ The provided scripts reproduce the examples discussed in the paper using both th
 | `HorizontalFlip.py` | Implements the horizontal image flip operation. |
 | `VerticalFlip.py` | Implements the vertical image flip operation. |
 | `qqir_figure7_grayscale.png` | Input grayscale image used in the experiments. |
+| `GASynthesis_O1_O3.py` | It is used to synthesize a GA-based optimized circuit for O1/O3. |
+| `GASynthesis_O0_O2.py` | It is used to synthesize a GA-based optimized circuit for O0/O2. |
 
 ---
 
@@ -54,11 +58,12 @@ Required Python packages:
 - numpy
 - matplotlib
 - Pillow
+- jMetalPy
 
 They can be installed with:
 
 ```bash
-pip install numpy matplotlib pillow
+pip install numpy matplotlib pillow jmetalpy
 ```
 
 ---
@@ -126,6 +131,22 @@ python VerticalFlip.py
 ```
 
 These scripts reproduce the geometric transformations presented in Section 4.2.
+
+---
+
+### Circuit Synthesis for O0/O2 and O1/O3
+
+```bash
+python GASynthesis_O0_O2.py
+``` 
+
+or
+
+```bash
+python GASynthesis_O1_O3.py
+```
+
+These scripts synthesize a GA-based optimized circuit for O0/O2 and O1/O3, respectively.
 
 ---
 
